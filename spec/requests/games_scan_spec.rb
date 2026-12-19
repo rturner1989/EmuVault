@@ -7,12 +7,10 @@ RSpec.describe "Games Scan" do
 
   describe "POST /game_scan (scan library)" do
     it "enqueues a dry_run scan job" do
-      allow(GameScanDryRunJob).to receive(:perform_later)
-
-      post game_scan_path,
-        headers: { "Accept" => "text/vnd.turbo-stream.html" }
-
-      expect(GameScanDryRunJob).to have_received(:perform_later).with(user_id: user.id)
+      expect {
+        post game_scan_path,
+          headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      }.to have_enqueued_job(GameScanDryRunJob).with(user_id: user.id)
     end
 
     it "opens the review modal with spinner via turbo stream" do
@@ -39,13 +37,11 @@ RSpec.describe "Games Scan" do
     end
 
     it "enqueues confirm job with selected items" do
-      allow(GameScanConfirmJob).to receive(:perform_later)
-
-      post game_scan_confirmation_path,
-        params: { selected_roms: [ "/roms/Zelda.gba" ] },
-        headers: { "Accept" => "text/vnd.turbo-stream.html" }
-
-      expect(GameScanConfirmJob).to have_received(:perform_later).with([
+      expect {
+        post game_scan_confirmation_path,
+          params: { selected_roms: [ "/roms/Zelda.gba" ] },
+          headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      }.to have_enqueued_job(GameScanConfirmJob).with([
         { "rom_path" => "/roms/Zelda.gba", "title" => "Zelda", "game_system" => "gba", "save_files" => [] }
       ], user_id: user.id)
     end
@@ -82,14 +78,13 @@ RSpec.describe "Games Scan" do
     end
 
     it "shows alert when no games selected" do
-      allow(GameScanConfirmJob).to receive(:perform_later)
-
-      post game_scan_confirmation_path,
-        params: { selected_roms: [] },
-        headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      expect {
+        post game_scan_confirmation_path,
+          params: { selected_roms: [] },
+          headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      }.not_to have_enqueued_job(GameScanConfirmJob)
 
       expect(response.body).to include("No games selected")
-      expect(GameScanConfirmJob).not_to have_received(:perform_later)
     end
   end
 end
