@@ -7,12 +7,10 @@ RSpec.describe "Onboarding::Scans" do
 
   describe "POST /onboarding/scan" do
     it "enqueues scan job" do
-      allow(GameScanImportAllJob).to receive(:perform_later).with(user_id: user.id)
-
-      post onboarding_scan_path,
-        headers: { "Accept" => "text/vnd.turbo-stream.html" }
-
-      expect(GameScanImportAllJob).to have_received(:perform_later).with(user_id: user.id)
+      expect {
+        post onboarding_scan_path,
+          headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      }.to have_enqueued_job(GameScanImportAllJob).with(user_id: user.id)
     end
 
     it "shows scanning indicator via turbo stream" do

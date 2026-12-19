@@ -19,7 +19,7 @@
     "cropperjs": "^1.6.2",
     "daisyui": "^5.5.19",
     "driver.js": "^1.4.0",
-    "playwright": "^1.58.2",
+    "playwright": "^1.65.2",
     "tailwindcss": "^4.2.1"
   }
 }

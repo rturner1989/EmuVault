@@ -1,4 +1,4 @@
-FROM ruby:3.4.8
+FROM ruby:3.4.13
 
 RUN apt-get update && \
     apt-get install -y curl gnupg build-essential libpq-dev
