@@ -1,5 +1,5 @@
 # Stage 1: Build assets
-FROM ruby:3.4.8 AS build
+FROM ruby:3.4.13 AS build
 
 RUN apt-get update && \
     apt-get install -y curl gnupg build-essential libpq-dev && \
@@ -30,7 +30,7 @@ ENV SECRET_KEY_BASE=placeholder_for_build
 RUN bundle exec rails assets:precompile
 
 # Stage 2: Production runtime
-FROM ruby:3.4.8-slim
+FROM ruby:3.4.13-slim
 
 RUN apt-get update && \
     apt-get install -y libpq5 curl && \
